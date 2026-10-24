@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/_solutionsFiles/">
+    <File Path="OAuth_first_party_adapted_draft.md" />
+    <File Path="README.md" />
+  </Folder>
+  <Project Path="src/AuthFlow/AuthFlow.csproj" />
+  <Project Path="src/ConsolePerInstanceAssertionES256/ConsolePerInstanceAssertionES256.csproj" />
+  <Project Path="src/ConsolePerInstanceAssertionRS256/ConsolePerInstanceAssertionRS256.csproj" />
+  <Project Path="src/DPoPApiDefault/DPoPApiDefault.csproj" />
+  <Project Path="src/GenerateCertificate/GenerateCertificate.csproj" />
+  <Project Path="src/Idp/Idp.csproj" />
+</Solution>
