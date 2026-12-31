@@ -5,6 +5,7 @@ using Duende.IdentityServer.Validation;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
+using System.Security.Cryptography;
 using static Duende.IdentityServer.IdentityServerConstants;
 
 namespace Idp;
@@ -72,8 +73,16 @@ public class PerInstancePrivateKeyJwtSecretValidator : ISecretValidator
         {
             // client assertion using instance public key
             var (authSessionFromAssertion, alg) = GetAuthSessionFromClientAssertion(jwtTokenString);
-            var securityKey = _publicKeyService.GetPublicSecurityKey(authSessionFromAssertion, alg);
-            trustedKeys = [securityKey];
+            try
+            {
+                var securityKey = _publicKeyService.GetPublicSecurityKey(authSessionFromAssertion, alg);
+                trustedKeys = [securityKey];
+            }
+            catch (Exception e) when (e is ArgumentException or CryptographicException)
+            {
+                _logger.LogError(e, "Could not parse instance public key");
+                return fail;
+            }
 
             // TODO validate that only one auth_session scope is requested.
 
