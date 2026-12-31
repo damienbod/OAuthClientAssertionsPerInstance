@@ -41,9 +41,10 @@ public class PublicKeyService
         {
             return GetPublicSecurityKeyRS256(authSession);
         }
-        else if (alg == "ES256")
+        else if (alg == "ES256" || alg == "ES384")
         {
-            return GetPublicSecurityKeyES256(authSession);
+            var keySize = alg == "ES256" ? 256 : 384;
+            return GetPublicSecurityKeyECDSA(authSession, keySize);
         }
 
         throw new ArgumentException("Unsupported algorithm", nameof(alg));
@@ -66,18 +67,20 @@ public class PublicKeyService
         throw new ArgumentNullException(nameof(authSession), "something went wrong");
     }
 
-    private SecurityKey GetPublicSecurityKeyES256(string authSession)
+    private SecurityKey GetPublicSecurityKeyECDSA(string authSession, int expectedKeySize)
     {
         var publicKeyPem = _inMemoryCache.GetValueOrDefault(authSession);
 
         if (publicKeyPem.PublicKey != null)
         {
-            ECDsaSecurityKey securityKey;
             var key = ECDsa.Create();
             key.ImportFromPem(publicKeyPem.PublicKey);
-            securityKey = new ECDsaSecurityKey(key);
+            if (key.KeySize != expectedKeySize)
+            {
+                throw new ArgumentException("Public key size does not match algorithm", nameof(authSession));
+            }
 
-            return securityKey;
+            return new ECDsaSecurityKey(key);
         }
 
         throw new ArgumentNullException(nameof(authSession), "something went wrong");
