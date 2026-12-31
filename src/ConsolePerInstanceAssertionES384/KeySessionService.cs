@@ -105,7 +105,7 @@ public class KeySessionService
 
             if (!deviceTokenValidationResult.Valid)
             {
-                Console.WriteLine($"UnauthorizedValidationTokenAndSignatureFailed {Reason} {Error}");
+                Console.WriteLine($"UnauthorizedValidationTokenAndSignatureFailed {deviceTokenValidationResult.Valid}");
                 throw new ArgumentNullException("auth_session", "UnauthorizedValidationTokenAndSignatureFailed");
             }
 
