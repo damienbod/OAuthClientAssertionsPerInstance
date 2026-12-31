@@ -9,6 +9,27 @@ public class PublicKeyService
 
     public string CreateSession(string publicKey, string alg)
     {
+        if (alg == "RS256")
+        {
+            using var key = RSA.Create();
+            key.ImportFromPem(publicKey);
+        }
+        else if (alg == "ES256" || alg == "ES384")
+        {
+            using var key = ECDsa.Create();
+            key.ImportFromPem(publicKey);
+            var expectedCurve = alg == "ES256" ? ECCurve.NamedCurves.nistP256 : ECCurve.NamedCurves.nistP384;
+            if (key.KeySize != (alg == "ES256" ? 256 : 384) ||
+                key.ExportParameters(false).Curve.Oid.Value != expectedCurve.Oid.Value)
+            {
+                throw new ArgumentException("Public key size does not match algorithm", nameof(publicKey));
+            }
+        }
+        else
+        {
+            throw new ArgumentException("Unsupported algorithm", nameof(alg));
+        }
+
         var authSession = RandomNumberGenerator.GetHexString(32);
 
         // Add to cache with 10 min lifespan
@@ -37,6 +58,17 @@ public class PublicKeyService
     /// </summary>
     public SecurityKey GetPublicSecurityKey(string authSession, string alg)
     {
+        var data = _inMemoryCache.GetValueOrDefault(authSession);
+        if (data.PublicKey == null)
+        {
+            throw new ArgumentNullException(nameof(authSession), "something went wrong");
+        }
+
+        if (data.Alg != alg)
+        {
+            throw new ArgumentException("Assertion algorithm does not match registration", nameof(alg));
+        }
+
         if (alg == "RS256")
         {
             return GetPublicSecurityKeyRS256(authSession);

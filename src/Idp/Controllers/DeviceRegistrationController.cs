@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using System.Security.Cryptography;
 
 namespace Idp.Controllers;
 
@@ -49,7 +50,15 @@ public class DeviceRegistrationController : Controller
             return UnauthorizedValidationParametersFailed("invalid_client", "Request alg for the public_key is not supported");
         }
 
-        var authSession = _publicKeyService.CreateSession(deviceRegistrationRequest.public_key, deviceRegistrationRequest.alg);
+        string authSession;
+        try
+        {
+            authSession = _publicKeyService.CreateSession(deviceRegistrationRequest.public_key, deviceRegistrationRequest.alg);
+        }
+        catch (Exception e) when (e is ArgumentException or CryptographicException)
+        {
+            return UnauthorizedValidationParametersFailed("Request public_key is invalid for alg", "invalid_client");
+        }
 
         var signingCredential = await _keys.GetSigningCredentialsAsync(["ES256", "RS256"], HttpContext.RequestAborted);
 
