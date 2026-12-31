@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/_solutionsFiles/">
+    <File Path=".github/workflows/dotnet.yml" />
     <File Path="OAuth_first_party_adapted_draft.md" />
     <File Path="README.md" />
   </Folder>
