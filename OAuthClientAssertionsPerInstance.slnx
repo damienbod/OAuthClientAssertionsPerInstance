@@ -6,6 +6,7 @@
   </Folder>
   <Project Path="src/AuthFlow/AuthFlow.csproj" />
   <Project Path="src/ConsolePerInstanceAssertionES256/ConsolePerInstanceAssertionES256.csproj" />
+  <Project Path="src/ConsolePerInstanceAssertionES384/ConsolePerInstanceAssertionES384.csproj" />
   <Project Path="src/ConsolePerInstanceAssertionRS256/ConsolePerInstanceAssertionRS256.csproj" />
   <Project Path="src/DPoPApiDefault/DPoPApiDefault.csproj" />
   <Project Path="src/GenerateCertificate/GenerateCertificate.csproj" />
