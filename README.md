@@ -72,6 +72,7 @@ public class CustomTokenCreationService : DefaultTokenCreationService
 
 ## History
 
+- 2026-12-31 .NET 11
 - 2026-10-24 Updated packages
 - 2026-06-05 Updated packages, Updated Duende to 8.0.0
 - 2026-02-25 Updated packages
