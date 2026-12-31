@@ -77,6 +77,7 @@ public class PublicKeyService
             key.ImportFromPem(publicKeyPem.PublicKey);
             if (key.KeySize != expectedKeySize)
             {
+                key.Dispose();
                 throw new ArgumentException("Public key size does not match algorithm", nameof(authSession));
             }
 
